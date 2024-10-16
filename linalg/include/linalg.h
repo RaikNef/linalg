@@ -1,6 +1,6 @@
 #pragma once
 #include <cstddef>
-
+#include <iostream>
 namespace linalg //Инициализация пространства имён
 {
 	class Matrix
@@ -15,7 +15,11 @@ namespace linalg //Инициализация пространства имён
 		Matrix(size_t rows, size_t columns);
 		Matrix(const Matrix& v);
 		Matrix(Matrix&& v2);
+		Matrix(std::initializer_list<double> array);
+		Matrix(std::initializer_list<std::initializer_list<double>> array);
 		~Matrix() { delete[] m_ptr; }
+		Matrix& operator=(const Matrix& v);
+		Matrix& operator=(Matrix&& v);
 		void rows();
 		void columns();
 		bool empty() { return (m_rows != 0); }

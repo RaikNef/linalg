@@ -43,7 +43,6 @@ linalg::Matrix::Matrix(std::initializer_list<double> array) {
 linalg::Matrix::Matrix(std::initializer_list<std::initializer_list<double>> array) {
 	m_rows = std::size(array);
 	m_columns = std::size(std::data(array)[0]);
-	std::cout << m_rows << ' ' << m_columns <<'\n';
 	m_ptr = new double[m_rows * m_columns];
 	for(size_t i = 0; i < m_rows; ++i){
 		for (size_t j = 0; j < m_columns; ++j) {
@@ -53,11 +52,7 @@ linalg::Matrix::Matrix(std::initializer_list<std::initializer_list<double>> arra
 }
 
 
-// Методы
-void linalg::Matrix::rows() {
-	std::cout << "Rows count:" << m_rows;
-}
-void linalg::Matrix::columns() {std::cout << "Columns count:" << m_columns;}
+// Методы	
 void linalg::Matrix::reshape(size_t rows, size_t columns) {
 	if (rows * columns == m_rows * m_columns)
 			{
@@ -66,11 +61,40 @@ void linalg::Matrix::reshape(size_t rows, size_t columns) {
 			}
 	else {throw "Wrong sizes";}//Вызов исключения
 }
+
+std::size_t intlen(int i) {
+	if (i == 0) return 1;
+	else if (i < 0) return 2 + static_cast<std::size_t>(std::log10(-i));
+	else if (i > 0) return 1 + static_cast<std::size_t>(std::log10(i));
+}
+
 void linalg::Matrix::print() const {
+	double max = 0;
+	for (size_t i = 0; i < (m_rows * m_columns); ++i) { m_ptr[i] > max ? max = m_ptr[i] : '\0'; } // Нахождение наибольшего элемента
+	short unsigned int max_lenght = intlen(max);
 	for (size_t i = 0; i < m_rows; ++i){
+		std::cout << '|';
 		for (size_t j = 0; j < m_columns; j++) {
-			std::cout << m_ptr[i * m_columns + j] << '\t';
+			std::cout << m_ptr[i * m_columns + j] <<((j == m_columns - 1) ? '\0' : '\t');
 		}
-		std::cout << "\n";
+		std::cout << "|\n";
 	}
+}
+linalg::Matrix& linalg::Matrix::operator=(const Matrix& v) {
+	if (v.m_rows * v.m_columns != m_rows * m_columns) {
+		delete[] m_ptr;
+		m_ptr = new double[v.m_rows * v.m_columns];
+		m_rows = v.m_rows;
+		m_columns = v.m_columns;
+	}
+	for (size_t i = 0; i < m_rows * m_columns; ++i) {
+		m_ptr[i] = v.m_ptr[i];
+	}
+	return *this;
+}
+linalg::Matrix& linalg::Matrix::operator=(Matrix&& v) {
+	std::swap(m_ptr, v.m_ptr);
+	std::swap(m_rows, v.m_rows);
+	std::swap(m_columns, v.m_columns);
+	return *this;
 }

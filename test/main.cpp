@@ -65,7 +65,8 @@ int main() {
 		}
 	}
 	std::cout << multiply_matrix;
-	linalg::Matrix m11 = { {12, 2, 2}, {1, 1, 123} };
-	std::cout << m11;
-
+	linalg::Matrix ms1 = { {1,1}, {1,1} };
+	linalg::Matrix ms2 = { {2,2}, {2,2} };
+	std::cout << '\n';
+	ms1 + ms2;
 }

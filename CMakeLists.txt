@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
-
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 project(test_linalg)
-add_executable(proga test/main.cpp)
+add_executable(proga test/main.cpp test/test.cpp)
 add_subdirectory(linalg/)
-set_property(TARGET ${laba} PROPERTY   CXX_STANDARD 17)
 target_link_libraries(proga PUBLIC linalg)

@@ -6,14 +6,14 @@ int main() {
 	linalg::Matrix v(2);
 	linalg::Matrix v2(2,3);
 	std::cout << "\nREASHAPE:\n";
-	v2.print();
+	std::cout << v2;
 	v2.reshape(2,3);
 	std::cout << "\n\n\n";
-	v2.print();
+	std::cout << v2;
 	std::cout << "\n\nMOVE:\n";
 	linalg::Matrix v3 = std::move(v2);
 	std::cout << "\n\n\n";
-	v3.print();
+	std::cout << v3;
 	std::cout << "\n\nEMPTY:\n";
 	v3.empty();
 	if (v3.empty()) { std::cout << "No"; }
@@ -25,32 +25,32 @@ int main() {
 	linalg::Matrix m8 = { {1},{2},{3},{4},{5},{6} }; // 6 строк и 1 столбец
 
 	std::cout << "\n 2 rows and 3 columns: \n";
-	m5.print();
+	std::cout << m5;
 	std::cout << "\n 1 row and 6 columns: \n";
-	m6.print();
+	std::cout << m6;
 	std::cout << "\n 6 rows and 1 columns \n";
-	m7.print();
+	std::cout << m7;
 	std::cout << "\n 6 rows and 1 columns: \n";
-	m8.print();
+	std::cout << m8;
 
 
 	std::cout << "\n\COPY =:\n";
 	linalg::Matrix m9 = m5; // Копирующее присваивание
-	m5.print();
+	std::cout << m5;
 	std::cout << "\n -------> \n\n";
-	m9.print();
+	std::cout << m9;
 	std::cout << "\MOVE =:\n";
 	linalg::Matrix m10 = linalg::Matrix{ {1, 2, 3}, {4, 5, 6} }; // Перемещающее присваивание
-	m10.print();
+	std::cout << m10;
 
 	// Оператор вызова функции
 	std::cout << "\n\OPERATOR():\n";
 	linalg::Matrix m = { {1.0, 2.0, 3.0}, {4.0, 5.0, 6.0} };
-	m.print();
+	std::cout << m;
 	double val = m(0, 2); // => 3.0 т.к. это 1-ая строка, 3-ий элемент
 	std::cout << '\n' << val << "\n\n";
 	m(0, 2) = 7.0; // теперь 1-ая строка, 3-ий элемент стал равен 7
-	m.print();
+	std::cout << m;
 
 	// ERROR
 	//const linalg::Matrix с_m = { {1.0, 2.0, 3.0}, {4.0, 5.0, 6.0} };
@@ -64,7 +64,8 @@ int main() {
 			multiply_matrix(i, j) = (i + 1) * (j + 1);
 		}
 	}
-	multiply_matrix.print();
-	std::cout << __cplusplus << std::endl;
+	std::cout << multiply_matrix;
+	linalg::Matrix m11 = { {12, 2, 2}, {1, 1, 123} };
+	std::cout << m11;
 
 }

@@ -81,4 +81,29 @@ int main() {
 	std::cout << "\n\n";
 	ms3 = ms1 * ms2;
 	std::cout << ms3 << "\n\n";
+	std::cout << 3.0 * ms3 << "\n\n";
+	std::cout << ms3 * 3 << "\n\n";
+	linalg::Matrix ms4 = ms1;
+	ms4 *= ms2;
+	std::cout << ms4 << "\n\n";
+	ms4 *= 3;
+	ms4(1, 1) += 0.01;
+	ms3(1, 1) += 0.01;
+	std::cout << ms4 << "\n\n";
+	ms3 *= 3;
+	ms4(1, 1) += 0.02;
+	std::cout << ms4 << "\n\n";
+	std::cout << ms3 << "\n\n";
+	std::cout << (ms3 == ms4) <<'\n';
+	std::cout << (ms3 != ms4) << "\n\n";
+
+	linalg::Matrix frob_m = { {-4, -3, -2}, {-1, 0 ,1}, {2, 3, 4} };
+	std::cout << frob_m << '\n';
+	long double frob_n = frob_m.norm();
+	std::cout << frob_n << '\n';
+	linalg::Matrix deter = { {2, 1, 2}, {1, 2, 0}, {3, 4, 5} };
+	//linalg::Matrix deter = { {1, 0, 0}, {0, 1, 0}, {0, 0, 1} };
+	std::cout << deter << '\n';
+	std::cout << "primal columns: " << deter.columns() << '\n';
+	std::cout << (deter.det());
 }

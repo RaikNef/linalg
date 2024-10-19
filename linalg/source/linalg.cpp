@@ -11,7 +11,6 @@ linalg::Matrix::Matrix(size_t rows) {
 	m_rows = rows;
 	m_columns = 1;
 }
-
 linalg::Matrix::Matrix(size_t rows, size_t columns) {
 	m_ptr = new double[rows * columns];
 	m_rows = rows;
@@ -26,7 +25,6 @@ linalg::Matrix::Matrix(const Matrix& v) {
 		m_ptr[i] = v.m_ptr[i];
 	}
 }
-
 linalg::Matrix::Matrix(Matrix&& v) noexcept {
 	std::swap(m_ptr, v.m_ptr);
 	std::swap(m_rows, v.m_rows);
@@ -41,7 +39,6 @@ linalg::Matrix::Matrix(std::initializer_list<double> array) {
 		m_ptr[i] = std::data(array)[i];
 	}
 }
-
 linalg::Matrix::Matrix(std::initializer_list<std::initializer_list<double>> array) {
 	m_rows = std::size(array);
 	m_columns = std::size(std::data(array)[0]);
@@ -109,29 +106,57 @@ linalg::Matrix& linalg::Matrix::operator=(const Matrix& v) {
 	}
 	return *this;
 }
-
 linalg::Matrix& linalg::Matrix::operator=(Matrix&& v) noexcept {
 	std::swap(m_ptr, v.m_ptr);
 	std::swap(m_rows, v.m_rows);
 	std::swap(m_columns, v.m_columns);
 	return *this;
 }
+bool linalg::Matrix::operator==(const Matrix& v)
+{
+	if (!(comparison(*this, v))) { return false; }
+	for (size_t i = 0; i < m_rows * m_columns; ++i) {
+		if (memcmp((m_ptr + i), (v.m_ptr + i), sizeof(m_ptr))) { return false; }
+	}
+	return true;
+}
 
-linalg::Matrix& linalg::Matrix::operator+=(const linalg::Matrix& v) {
+linalg::Matrix& linalg::Matrix::operator+=(const Matrix& v) {
 	if (!(comparison(*this, v))){ throw("Wrong size"); }
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {
 		m_ptr[i] = m_ptr[i] + v[i];
 	}
 	return *this;
 }
-linalg::Matrix& linalg::Matrix::operator-=(const linalg::Matrix& v) {
+linalg::Matrix& linalg::Matrix::operator-=(const Matrix& v) {
 	if (!(comparison(*this, v))){ throw("Wrong size"); }
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {
 		m_ptr[i] = m_ptr[i] - v[i];
 	}
 	return *this;
 }
-linalg::Matrix linalg::Matrix::operator+(const linalg::Matrix& v) {
+linalg::Matrix& linalg::Matrix::operator*=(const Matrix& v) {
+	if (m_columns != v.rows()) { throw("Wrong format"); }
+	linalg::Matrix res = (*this);
+	m_columns = v.columns();
+	delete[] m_ptr;
+	m_ptr = new double[m_rows * m_columns];
+	for (size_t i = 0; i < m_rows * m_columns; ++i) { m_ptr[i] = 0; }
+	for (size_t i = 0; i < m_rows; ++i) {
+		for (size_t j = 0; j < m_columns; ++j) {
+			for (size_t k = 0; k < res.columns(); ++k) {
+				(*this)(i, j) = res[i * res.columns() + k] * v(k, j) + (*this)(i, j);
+			}
+		}
+	}
+	return *this;
+}
+linalg::Matrix& linalg::Matrix::operator*=(const double n) {
+	for (size_t i = 0; i < m_rows * m_columns; ++i) { m_ptr[i] *= n; }
+	return (*this);
+}
+
+linalg::Matrix linalg::Matrix::operator+(const Matrix& v) {
 	if (!(comparison(*this, v))) { throw("Wrong size"); }
 	linalg::Matrix res(v.rows(), v.columns());
 	for (size_t i = 0; i < v.columns() * v.rows(); ++i) {
@@ -140,7 +165,7 @@ linalg::Matrix linalg::Matrix::operator+(const linalg::Matrix& v) {
 	std::cout << "sum:\n" << res;
 	return res;
 }
-linalg::Matrix linalg::Matrix::operator-(const linalg::Matrix& v) {
+linalg::Matrix linalg::Matrix::operator-(const Matrix& v) {
 	if (!(comparison(*this, v))) { throw("Wrong size"); }
 	linalg::Matrix res(v.rows(), v.columns());
 	for (size_t i = 0; i < v.columns() * v.rows(); ++i) {
@@ -149,27 +174,71 @@ linalg::Matrix linalg::Matrix::operator-(const linalg::Matrix& v) {
 	std::cout << "sum:\n" << res;
 	return res;
 }
-linalg::Matrix linalg::Matrix::operator*(const linalg::Matrix& v) {
+linalg::Matrix linalg::Matrix::operator*(const Matrix& v) {
 	if (m_columns  != v.rows()) { throw("Wrong format"); }
 	linalg::Matrix res(m_rows, v.columns());
 	for (size_t i = 0; i < res.rows() * res.columns(); ++i) { res[i] = 0; }
-	double plus = 0;
-	double elem = 0;
-	double elem_l = 0;
-	double elem_r = 0;
-	double elem_res = 0;
 	for (size_t i = 0; i < res.rows(); ++i) {
 		for (size_t j = 0; j < res.columns(); ++j) {
 			for (size_t k = 0; k < m_columns; ++k) {
-				elem_l = m_ptr[i * m_columns + k];
-				elem_r = v(k, j);
-				plus = elem_l * elem_r;
-				elem = res(i, j);
-				elem_res = plus + elem;
-				res(i, j) = elem_res;
+				res(i, j) = m_ptr[i * m_columns + k] * v(k, j) + res(i, j);
 				
 			}
 		}
 	}
 	return res;
+}
+linalg::Matrix linalg::Matrix::operator*(const double n){
+	linalg::Matrix res = (*this);
+	for (size_t i = 0; i < m_rows * m_columns; ++i) {
+		res[i] = res[i] * n;
+	}
+	return res;
+}
+linalg::Matrix linalg::operator*(double n, const Matrix& v){
+	linalg::Matrix res = v;
+	for (size_t i = 0; i < res.rows() * res.columns(); ++i) { res[i] = res[i] * n; }
+	return res;
+}
+
+bool Matrix_is_square(const linalg::Matrix& v) { return v.columns() == v.rows(); }
+double linalg::Matrix::norm() {	return sqrtl(trace());}
+double linalg::Matrix::trace() {
+	if (!(Matrix_is_square(*this))) { throw("Wrong size."); }
+	double sum = 0;
+	for (size_t i = 0; i < m_rows * m_columns; ++i) {
+		sum += m_ptr[i] * m_ptr[i];
+	}
+	return sum;
+}
+linalg::Matrix linalg::Matrix::minor(size_t r, size_t c) {
+	linalg::Matrix minor(m_rows - 1, m_columns - 1);
+	size_t left = 0;
+	size_t right = 0;
+	for (size_t i = 0; i < m_rows; ++i) {
+		for (size_t j = 0; j < m_rows; ++j) {
+			if (i != r && j != c) {
+				if (i > r) { left = i - 1; }
+				else { left = i; }
+				if (j > c) { right = j - 1; }
+				else { right = j; }
+
+				minor(left, right) = m_ptr[i * m_columns + j];
+			}
+		}
+	}
+	std::cout << minor <<'\n';
+	return minor;
+}
+double linalg::Matrix::det() {
+	if (!(Matrix_is_square(*this))) { throw("Wrong size."); }
+	double sum = 0;
+	double elem = 0;
+	if (m_rows == 1) { return m_ptr[0]; }
+	for (size_t i = 0; i < m_columns; ++i) {
+		elem = pow(-1, i) * m_ptr[i] * ((*this).minor(0, i)).det();
+		sum += elem;
+		std::cout << "columns: " << m_columns << "plus:" << elem << '\n';
+	}
+	return sum;
 }

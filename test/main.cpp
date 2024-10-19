@@ -69,4 +69,12 @@ int main() {
 	linalg::Matrix ms2 = { {2,2}, {2,2} };
 	std::cout << '\n';
 	ms1 + ms2;
+	std::cout << "\n\n";
+	ms1 += ms2;
+	std::cout << ms1;
+	std::cout << "\n\n";
+	ms1 - ms2;
+	std::cout << "\n\n";
+	ms1 -= ms2;
+	std::cout << ms1;
 }

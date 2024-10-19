@@ -23,6 +23,8 @@ namespace linalg //Инициализация пространства имён
 
 		Matrix& operator=(const Matrix& v);
 		Matrix& operator=(Matrix&& v) noexcept; 
+		Matrix& operator+=(const Matrix& v);
+		Matrix& operator-=(const Matrix& v);
 		double& operator[](size_t i) noexcept { return m_ptr[i]; }
 		const double& operator[](size_t i) const noexcept { return m_ptr[i]; }
 		double& operator()(size_t i, size_t j) noexcept { return m_ptr[i * m_columns + j]; }
@@ -34,5 +36,6 @@ namespace linalg //Инициализация пространства имён
 		void reshape(size_t rows, size_t columns);
 	};
 	void operator+(const Matrix& v1, const Matrix& v2);
+	void operator-(const Matrix& v1, const Matrix& v2);
 	std::ostream& operator<<(std::ostream& left, const Matrix& right);
 }

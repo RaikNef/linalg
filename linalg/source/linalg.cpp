@@ -117,11 +117,33 @@ linalg::Matrix& linalg::Matrix::operator=(Matrix&& v) noexcept {
 	return *this;
 }
 
+linalg::Matrix& linalg::Matrix::operator+=(const linalg::Matrix& v) {
+	if (!(comparison(*this, v))){ throw("Wrong size"); }
+	for (size_t i = 0; i < m_rows * m_columns; ++i) {
+		m_ptr[i] = m_ptr[i] + v[i];
+	}
+	return *this;
+}
+linalg::Matrix& linalg::Matrix::operator-=(const linalg::Matrix& v) {
+	if (!(comparison(*this, v))){ throw("Wrong size"); }
+	for (size_t i = 0; i < m_rows * m_columns; ++i) {
+		m_ptr[i] = m_ptr[i] - v[i];
+	}
+	return *this;
+}
 void linalg::operator+(const linalg::Matrix& v1, const linalg::Matrix& v2) {
 	if (!(comparison(v1, v2	))) { throw("Wrong size"); }
 	linalg::Matrix v(v1.rows(), v1.columns());
 	for (size_t i = 0; i < v.columns() * v.rows(); ++i) {
 		v[i] = v1[i] + v2[i];
+	}
+	std::cout << v;
+}
+void linalg::operator-(const linalg::Matrix& v1, const linalg::Matrix& v2) {
+	if (!(comparison(v1, v2	))) { throw("Wrong size"); }
+	linalg::Matrix v(v1.rows(), v1.columns());
+	for (size_t i = 0; i < v.columns() * v.rows(); ++i) {
+		v[i] = v1[i] - v2[i];
 	}
 	std::cout << v;
 }

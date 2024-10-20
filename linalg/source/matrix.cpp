@@ -1,5 +1,5 @@
 #pragma once
-#include <linalg.h>
+#include <matrix.h>
 #include <iomanip>
 #include <sstream>
 #include <utility>
@@ -222,7 +222,6 @@ linalg::Matrix linalg::Matrix::minor(size_t r, size_t c) {
 				else { left = i; }
 				if (j > c) { right = j - 1; }
 				else { right = j; }
-
 				minor(left, right) = m_ptr[i * m_columns + j];
 			}
 		}
@@ -233,12 +232,24 @@ linalg::Matrix linalg::Matrix::minor(size_t r, size_t c) {
 double linalg::Matrix::det() {
 	if (!(Matrix_is_square(*this))) { throw("Wrong size."); }
 	double sum = 0;
-	double elem = 0;
 	if (m_rows == 1) { return m_ptr[0]; }
 	for (size_t i = 0; i < m_columns; ++i) {
-		elem = pow(-1, i) * m_ptr[i] * ((*this).minor(0, i)).det();
-		sum += elem;
-		std::cout << "columns: " << m_columns << "plus:" << elem << '\n';
+		sum += pow(-1, i) * m_ptr[i] * ((*this).minor(0, i)).det();
 	}
 	return sum;
+}
+
+linalg::Matrix linalg::concatenate(const Matrix& l, const Matrix& r)
+{
+	if (l.rows() != r.rows()) { throw("Error: Differenst rows count."); }
+	linalg::Matrix result(l.rows(), (l.columns() + r.columns()));
+	for (size_t i = 0; i < result.rows(); ++i) {
+		for (size_t j = 0; j < l.columns(); ++j) {
+			result(i, j) = l(i, j);
+		}
+		for (size_t j = l.columns(); j < result.columns(); ++j) {
+			result(i, j) = r(i, j - l.columns());
+		}
+	}
+	return result;
 }

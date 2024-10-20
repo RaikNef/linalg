@@ -1,4 +1,4 @@
-#include <linalg.h>
+#include <matrix.h>
 #include <iostream>
 
 int main() {
@@ -105,5 +105,8 @@ int main() {
 	//linalg::Matrix deter = { {1, 0, 0}, {0, 1, 0}, {0, 0, 1} };
 	std::cout << deter << '\n';
 	std::cout << "primal columns: " << deter.columns() << '\n';
-	std::cout << (deter.det());
+	std::cout << (deter.det()) << "\n\n";
+	linalg::Matrix result = linalg::concatenate(ms3, ms4);
+	std::cout << "Concatination: \n" << result << "\n\n";
+
 }

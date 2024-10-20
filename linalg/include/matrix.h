@@ -50,10 +50,12 @@ namespace linalg //Инициализация пространства имён
 		double trace();
 		Matrix minor(size_t r, size_t c);
 		double det();
+
+		
 	};
 	
 
 	std::ostream& operator<<(std::ostream& left, const Matrix& right);
 	Matrix operator*(double n, const Matrix& v);
-
+	Matrix concatenate(const Matrix& l, const Matrix& r);
 }

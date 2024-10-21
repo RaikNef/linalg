@@ -56,8 +56,7 @@ bool comparison(const linalg::Matrix& v1, const linalg::Matrix& v2) {
 
 // Ìועמהû	
 void linalg::Matrix::reshape(size_t rows, size_t columns) {
-	if (rows * columns == m_rows * m_columns)
-			{
+	if (rows * columns == m_rows * m_columns){
 				m_rows = rows;
 				m_columns = columns;
 			}
@@ -86,7 +85,7 @@ std::ostream& linalg::operator<<(std::ostream& left, const linalg::Matrix& right
 		left << '|';
 		for (size_t j = 0; j < right.columns(); ++j) {
 			maxlength = maxLength_func(right, j);
-			left << std::setw(maxlength + 1 * (j > 0)) << right(i,j);
+			left << std::setw(maxlength + static_cast<unsigned long long>(1) * (j > 0)) << right(i, j);
 
 		}
 		left << "|\n";
@@ -162,7 +161,6 @@ linalg::Matrix linalg::Matrix::operator+(const Matrix& v) {
 	for (size_t i = 0; i < v.columns() * v.rows(); ++i) {
 		res[i] = (*this)[i] + v[i];
 	}
-	std::cout << "sum:\n" << res;
 	return res;
 }
 linalg::Matrix linalg::Matrix::operator-(const Matrix& v) {
@@ -171,7 +169,6 @@ linalg::Matrix linalg::Matrix::operator-(const Matrix& v) {
 	for (size_t i = 0; i < v.columns() * v.rows(); ++i) {
 		res[i] = (*this)[i] - v[i];
 	}
-	std::cout << "sum:\n" << res;
 	return res;
 }
 linalg::Matrix linalg::Matrix::operator*(const Matrix& v) {
@@ -195,6 +192,13 @@ linalg::Matrix linalg::Matrix::operator*(const double n){
 	}
 	return res;
 }
+linalg::Matrix linalg::Matrix::operator/(const double n) {
+	linalg::Matrix res = (*this);
+	for (size_t i = 0; i < m_rows * m_columns; ++i) {
+		res[i] = res[i] / n;
+	}
+	return res;
+}
 linalg::Matrix linalg::operator*(double n, const Matrix& v){
 	linalg::Matrix res = v;
 	for (size_t i = 0; i < res.rows() * res.columns(); ++i) { res[i] = res[i] * n; }
@@ -204,14 +208,14 @@ linalg::Matrix linalg::operator*(double n, const Matrix& v){
 bool Matrix_is_square(const linalg::Matrix& v) { return v.columns() == v.rows(); }
 double linalg::Matrix::norm() {	return sqrtl(trace());}
 double linalg::Matrix::trace() {
-	if (!(Matrix_is_square(*this))) { throw("Wrong size."); }
+	if (!(Matrix_is_square)) { throw("Matrix isn't square"); }
 	double sum = 0;
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {
 		sum += m_ptr[i] * m_ptr[i];
 	}
 	return sum;
 }
-linalg::Matrix linalg::Matrix::minor(size_t r, size_t c) {
+linalg::Matrix linalg::Matrix::minor(size_t r, size_t c) const {
 	linalg::Matrix minor(m_rows - 1, m_columns - 1);
 	size_t left = 0;
 	size_t right = 0;
@@ -226,11 +230,10 @@ linalg::Matrix linalg::Matrix::minor(size_t r, size_t c) {
 			}
 		}
 	}
-	std::cout << minor <<'\n';
 	return minor;
 }
-double linalg::Matrix::det() {
-	if (!(Matrix_is_square(*this))) { throw("Wrong size."); }
+double linalg::Matrix::det() const {
+	if (!(Matrix_is_square)) { throw("Matrix isn't square"); }
 	double sum = 0;
 	if (m_rows == 1) { return m_ptr[0]; }
 	for (size_t i = 0; i < m_columns; ++i) {
@@ -239,8 +242,7 @@ double linalg::Matrix::det() {
 	return sum;
 }
 
-linalg::Matrix linalg::concatenate(const Matrix& l, const Matrix& r)
-{
+linalg::Matrix linalg::concatenate(const Matrix& l, const Matrix& r){
 	if (l.rows() != r.rows()) { throw("Error: Differenst rows count."); }
 	linalg::Matrix result(l.rows(), (l.columns() + r.columns()));
 	for (size_t i = 0; i < result.rows(); ++i) {
@@ -250,6 +252,41 @@ linalg::Matrix linalg::concatenate(const Matrix& l, const Matrix& r)
 		for (size_t j = l.columns(); j < result.columns(); ++j) {
 			result(i, j) = r(i, j - l.columns());
 		}
+	}
+	return result;
+}
+
+linalg::Matrix linalg::transpose(const Matrix& m){
+	linalg::Matrix result(m.columns(), m.rows());
+	for (size_t i = 0; i < m.rows(); ++i) {
+		for (size_t j = 0; j < m.columns(); ++j) { result(j, i) = m(i, j); }
+	}
+	return result;
+}
+
+linalg::Matrix linalg::Adjugate_matrix(const Matrix& m){
+	if (!(Matrix_is_square)) { throw("Matrix isn't square"); }
+	linalg::Matrix result(m.rows(), m.columns());
+	linalg::Matrix trans = transpose(m);
+	for (size_t i = 0; i < m.rows(); ++i) {
+		for (size_t j = 0; j < m.columns(); ++j) { result(i,j) = pow(-1, i + j) * trans.minor(i, j).det();
+		}
+	}
+	return result;
+}
+
+linalg::Matrix linalg::invert(const Matrix& m){ 
+	if (!(Matrix_is_square)) { throw("Matrix isn't square"); }
+	linalg::Matrix Adj = Adjugate_matrix(m);
+	linalg::Matrix result(m.rows(), m.columns());
+	result = Adj / (m.det());
+	return result;
+}
+
+linalg::Matrix linalg::power(const Matrix& m, int n) {
+	linalg::Matrix result = m;
+	for (int i = 0; i < n - 1; ++i) {
+		result *= m;
 	}
 	return result;
 }

@@ -30,6 +30,7 @@ namespace linalg //Инициализация пространства имён
 		Matrix operator-(const Matrix& v);
 		Matrix operator*(const Matrix& v);
 		Matrix operator*(const double n);
+		Matrix operator/(const double n);
 
 		Matrix& operator+=(const Matrix& v);
 		Matrix& operator-=(const Matrix& v);
@@ -48,8 +49,8 @@ namespace linalg //Инициализация пространства имён
 
 		double norm();
 		double trace();
-		Matrix minor(size_t r, size_t c);
-		double det();
+		Matrix minor(size_t r, size_t c) const;
+		double det() const;
 
 		
 	};
@@ -58,4 +59,8 @@ namespace linalg //Инициализация пространства имён
 	std::ostream& operator<<(std::ostream& left, const Matrix& right);
 	Matrix operator*(double n, const Matrix& v);
 	Matrix concatenate(const Matrix& l, const Matrix& r);
+	Matrix transpose(const Matrix& m);
+	Matrix Adjugate_matrix(const Matrix& m);
+	Matrix invert(const Matrix& m);
+	Matrix power(const Matrix& m, int n);
 }

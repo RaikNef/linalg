@@ -4,10 +4,10 @@
 int main() {
 	std::cout << "CONSTRUCTION:\n";
 	linalg::Matrix v(2);
-	linalg::Matrix v2(2,3);
+	linalg::Matrix v2(2, 3);
 	std::cout << "\nREASHAPE:\n";
 	std::cout << v2;
-	v2.reshape(2,3);
+	v2.reshape(2, 3);
 	std::cout << "\n\n\n";
 	std::cout << v2;
 	std::cout << "\n\nMOVE:\n";
@@ -94,7 +94,7 @@ int main() {
 	ms4(1, 1) += 0.02;
 	std::cout << ms4 << "\n\n";
 	std::cout << ms3 << "\n\n";
-	std::cout << (ms3 == ms4) <<'\n';
+	std::cout << (ms3 == ms4) << '\n';
 	std::cout << (ms3 != ms4) << "\n\n";
 
 	linalg::Matrix frob_m = { {-4, -3, -2}, {-1, 0 ,1}, {2, 3, 4} };
@@ -108,5 +108,13 @@ int main() {
 	std::cout << (deter.det()) << "\n\n";
 	linalg::Matrix result = linalg::concatenate(ms3, ms4);
 	std::cout << "Concatination: \n" << result << "\n\n";
+	linalg::Matrix trans = { {1, 2}, {3, 4}, {5,6} };
+	std::cout << "Origin: \n" << trans << "\n Transpose: \n" << linalg::transpose(trans) << "\n\n";
+	linalg::Matrix inverted = { {1, 2}, {3, 4} };
+	std::cout << "Origin: \n" << inverted << "\n Inverted: \n" << linalg::invert(inverted) << "\n\n";
+	std::cout << "Origin: \n" << inverted << "\n Inverted and Powered: \n" << linalg::power(linalg::invert(inverted), 4) << "\n\n";
+	std::cout << "Transpose and Inverted: \n" << inverted << "\n Inverted and Transpose: \n" << linalg::invert(inverted) << "\n\n";
+	linalg::Matrix n = { 1, 200, 3, 1000 };
+	std::cout << n;
 
 }

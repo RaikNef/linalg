@@ -29,6 +29,10 @@ linalg::Matrix::Matrix(Matrix&& v) noexcept {
 	std::swap(m_ptr, v.m_ptr);
 	std::swap(m_rows, v.m_rows);
 	std::swap(m_columns, v.m_columns);
+	v.m_ptr = nullptr;
+	v.m_rows = 0;
+	v.m_columns = 0;
+
 }
 
 linalg::Matrix::Matrix(std::initializer_list<double> array) {
@@ -41,7 +45,12 @@ linalg::Matrix::Matrix(std::initializer_list<double> array) {
 }
 linalg::Matrix::Matrix(std::initializer_list<std::initializer_list<double>> array) {
 	m_rows = std::size(array);
-	m_columns = std::size(std::data(array)[0]);
+	if (array.size() > 0) {
+		m_columns = std::size(*array.begin());
+	}
+	else {
+		m_columns = 0;
+	}
 	m_ptr = new double[m_rows * m_columns];
 	for(size_t i = 0; i < m_rows; ++i){
 		for (size_t j = 0; j < m_columns; ++j) {
@@ -94,12 +103,13 @@ std::ostream& linalg::operator<<(std::ostream& left, const linalg::Matrix& right
 }
 
 linalg::Matrix& linalg::Matrix::operator=(const Matrix& v) {
-	if (v.m_rows * v.m_columns != m_rows * m_columns) {
-		delete[] m_ptr;
-		m_ptr = new double[v.m_rows * v.m_columns];
-		m_rows = v.m_rows;
-		m_columns = v.m_columns;
-	}
+
+	Matrix tmp(v);
+	std::swap(m_ptr, tmp.m_ptr);
+	std::swap(m_rows, tmp.m_rows);
+	std::swap(m_columns, tmp.m_columns);
+	return *this;
+
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {
 		m_ptr[i] = v.m_ptr[i];
 	}
@@ -111,11 +121,18 @@ linalg::Matrix& linalg::Matrix::operator=(Matrix&& v) noexcept {
 	std::swap(m_columns, v.m_columns);
 	return *this;
 }
+
+bool double_equal(double a, double b, double epsilon = 1e-9) {
+	return std::fabs(a - b) < epsilon;
+}
+
+
 bool linalg::Matrix::operator==(const Matrix& v)
 {
 	if (!(comparison(*this, v))) { return false; }
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {
-		if (memcmp((m_ptr + i), (v.m_ptr + i), sizeof(m_ptr))) { return false; }
+		if (!double_equal(m_ptr[i], v.m_ptr[i])) { return false; }
+
 	}
 	return true;
 }
@@ -136,11 +153,11 @@ linalg::Matrix& linalg::Matrix::operator-=(const Matrix& v) {
 }
 linalg::Matrix& linalg::Matrix::operator*=(const Matrix& v) {
 	if (m_columns != v.rows()) { throw("Wrong format"); }
-	linalg::Matrix res = (*this);
+	linalg::Matrix res(*this);
 	m_columns = v.columns();
 	delete[] m_ptr;
-	m_ptr = new double[m_rows * m_columns];
-	for (size_t i = 0; i < m_rows * m_columns; ++i) { m_ptr[i] = 0; }
+	m_ptr = new double[m_rows * m_columns] {};
+	std::fill(m_ptr, m_ptr + m_rows * m_columns, 0);
 	for (size_t i = 0; i < m_rows; ++i) {
 		for (size_t j = 0; j < m_columns; ++j) {
 			for (size_t k = 0; k < res.columns(); ++k) {
@@ -155,50 +172,7 @@ linalg::Matrix& linalg::Matrix::operator*=(const double n) {
 	return (*this);
 }
 
-linalg::Matrix linalg::Matrix::operator+(const Matrix& v) {
-	if (!(comparison(*this, v))) { throw("Wrong size"); }
-	linalg::Matrix res(v.rows(), v.columns());
-	for (size_t i = 0; i < v.columns() * v.rows(); ++i) {
-		res[i] = (*this)[i] + v[i];
-	}
-	return res;
-}
-linalg::Matrix linalg::Matrix::operator-(const Matrix& v) {
-	if (!(comparison(*this, v))) { throw("Wrong size"); }
-	linalg::Matrix res(v.rows(), v.columns());
-	for (size_t i = 0; i < v.columns() * v.rows(); ++i) {
-		res[i] = (*this)[i] - v[i];
-	}
-	return res;
-}
-linalg::Matrix linalg::Matrix::operator*(const Matrix& v) {
-	if (m_columns  != v.rows()) { throw("Wrong format"); }
-	linalg::Matrix res(m_rows, v.columns());
-	for (size_t i = 0; i < res.rows() * res.columns(); ++i) { res[i] = 0; }
-	for (size_t i = 0; i < res.rows(); ++i) {
-		for (size_t j = 0; j < res.columns(); ++j) {
-			for (size_t k = 0; k < m_columns; ++k) {
-				res(i, j) = m_ptr[i * m_columns + k] * v(k, j) + res(i, j);
-				
-			}
-		}
-	}
-	return res;
-}
-linalg::Matrix linalg::Matrix::operator*(const double n){
-	linalg::Matrix res = (*this);
-	for (size_t i = 0; i < m_rows * m_columns; ++i) {
-		res[i] = res[i] * n;
-	}
-	return res;
-}
-linalg::Matrix linalg::Matrix::operator/(const double n) {
-	linalg::Matrix res = (*this);
-	for (size_t i = 0; i < m_rows * m_columns; ++i) {
-		res[i] = res[i] / n;
-	}
-	return res;
-}
+
 linalg::Matrix linalg::operator*(double n, const Matrix& v){
 	linalg::Matrix res = v;
 	for (size_t i = 0; i < res.rows() * res.columns(); ++i) { res[i] = res[i] * n; }
@@ -216,16 +190,13 @@ double linalg::Matrix::trace() {
 	return sum;
 }
 linalg::Matrix linalg::Matrix::minor(size_t r, size_t c) const {
-	linalg::Matrix minor(m_rows - 1, m_columns - 1);
-	size_t left = 0;
-	size_t right = 0;
+	Matrix minor(m_rows - 1, m_columns - 1);
+	size_t left = 0, right = 0;
 	for (size_t i = 0; i < m_rows; ++i) {
 		for (size_t j = 0; j < m_rows; ++j) {
 			if (i != r && j != c) {
-				if (i > r) { left = i - 1; }
-				else { left = i; }
-				if (j > c) { right = j - 1; }
-				else { right = j; }
+				left = i - (i > r);
+				right = j - (j > c);
 				minor(left, right) = m_ptr[i * m_columns + j];
 			}
 		}
@@ -289,4 +260,44 @@ linalg::Matrix linalg::power(const Matrix& m, int n) {
 		result *= m;
 	}
 	return result;
+}
+
+
+linalg::Matrix linalg::operator+(const Matrix& v1, const Matrix& v2) {
+	if (!(comparison(v1, v2))) { throw("Wrong size"); }
+	linalg::Matrix res = v1;
+	res += v2;
+	return res;
+}
+linalg::Matrix linalg::operator-(const Matrix& v1, const Matrix& v2) {
+	if (!(comparison(v1, v2))) { throw("Wrong size"); }
+	linalg::Matrix res = v1;
+	res -= v2;
+	return res;
+}
+linalg::Matrix linalg::operator*(const Matrix& v1, const Matrix& v2) {
+	if (v1.columns() != v2.rows()) { throw("Wrong format"); }
+	linalg::Matrix res(v1.rows(), v2.columns());
+	for (size_t i = 0; i < res.rows() * res.columns(); ++i) { res[i] = 0; }
+	for (size_t i = 0; i < res.rows(); ++i) {
+		for (size_t j = 0; j < res.columns(); ++j) {
+			for (size_t k = 0; k < v1.columns() ; ++k) {
+				res(i, j) = v1[i * v1.columns() + k] * v2(k, j) + res(i, j);
+
+			}
+		}
+	}
+	return res;
+}
+linalg::Matrix linalg::operator*(const Matrix& v, const double n) {
+	linalg::Matrix res = v;
+	res *=n;
+	return res;
+}
+linalg::Matrix linalg::operator/(const Matrix& v, const double n) {
+	linalg::Matrix res = v;
+	for (size_t i = 0; i < res.rows() * res.columns(); ++i) {
+		res[i] = res[i] / n;
+	}
+	return res;
 }

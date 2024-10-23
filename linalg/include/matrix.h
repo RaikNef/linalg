@@ -26,11 +26,7 @@ namespace linalg //Инициализация пространства имён
 		bool operator==(const Matrix& v);
 		bool operator!=(const Matrix& v) { return !((*this) == v); }
 
-		Matrix operator+(const Matrix& v);
-		Matrix operator-(const Matrix& v);
-		Matrix operator*(const Matrix& v);
-		Matrix operator*(const double n);
-		Matrix operator/(const double n);
+		
 
 		Matrix& operator+=(const Matrix& v);
 		Matrix& operator-=(const Matrix& v);
@@ -63,4 +59,9 @@ namespace linalg //Инициализация пространства имён
 	Matrix Adjugate_matrix(const Matrix& m);
 	Matrix invert(const Matrix& m);
 	Matrix power(const Matrix& m, int n);
+	Matrix operator+(const Matrix& v1, const Matrix& v2);
+	Matrix operator-(const Matrix& v1, const Matrix& v);
+	Matrix operator*(const Matrix& v1, const Matrix& v2);
+	Matrix operator*(const Matrix& v, const double n);
+	Matrix operator/(const Matrix& v, const double n);
 }

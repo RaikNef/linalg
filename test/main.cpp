@@ -67,13 +67,14 @@ int main() {
 	std::cout << multiply_matrix;
 	linalg::Matrix ms1 = { {1,1}, {1,1} };
 	linalg::Matrix ms2 = { {2,2}, {2,2} };
-	linalg::Matrix ms3 = ms1 + ms2;
+	linalg::Matrix ms3;
+	ms3 = ms1 + ms2;
 	std::cout << '\n' << 'k';
 	std::cout << ms3;
-	std::cout << "k\n\n";
+	std::cout << "k\nPLUS:\n";
 	ms1 += ms2;
 	std::cout << ms1;
-	std::cout << "\n\n";
+	std::cout << "\nMinus:\n";
 	ms3 = ms1 - ms2;
 	std::cout << ms3 << "\n\n";
 	ms1 -= ms2;
@@ -110,11 +111,19 @@ int main() {
 	std::cout << "Concatination: \n" << result << "\n\n";
 	linalg::Matrix trans = { {1, 2}, {3, 4}, {5,6} };
 	std::cout << "Origin: \n" << trans << "\n Transpose: \n" << linalg::transpose(trans) << "\n\n";
-	linalg::Matrix inverted = { {1, 2}, {3, 4} };
+	//linalg::Matrix inverted = { {1, 2}, {3, 4} };
+	linalg::Matrix inverted = { {2, 0, 0}, {0, 2, 0}, {0, 0, 2} };
 	std::cout << "Origin: \n" << inverted << "\n Inverted: \n" << linalg::invert(inverted) << "\n\n";
 	std::cout << "Origin: \n" << inverted << "\n Inverted and Powered: \n" << linalg::power(linalg::invert(inverted), 4) << "\n\n";
 	std::cout << "Transpose and Inverted: \n" << inverted << "\n Inverted and Transpose: \n" << linalg::invert(inverted) << "\n\n";
 	linalg::Matrix n = { 1, 200, 3, 1000 };
-	std::cout << n;
-
+	std::cout << n <<'\n';
+	linalg::Matrix mk = inverted.minor(2, 0);
+	std::cout << power(mk, 0);
+	
+	linalg::Matrix u1 = { 0.3 };
+	u1 *= 3;
+	linalg::Matrix u2 = { 0.9 };
+	std::cout << "Equal: " << bool(u1 == u2);
+	std::cout << linalg::power(multiply_matrix, 100000);
 }

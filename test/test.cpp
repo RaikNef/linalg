@@ -1,9 +1,27 @@
 //#include <test.h>
-//void defolt_constuctors() {
-//	linalg::Matrix m1(4); // матрица вида: 4 строки и 1 столбец 
-//	linalg::Matrix m2(4, 6); // матрица вида: 4 строки и 6 столбцов
-//}
-//void copy_constructor() {
-//	linalg::Matrix m_c(4, 6);
-//	linalg::Matrix m3(m_c); // Конструктор копирования:
-//}
+//void test::defolt(){}
+//void test::defolt_constuctors(){}
+//void test::copy_constructor(){}
+//void test::move_constructor(){}
+//void test::unification_inicialization(){}
+//void test::copy_assigment(){}
+//void test::move_assignment(){}
+//void test::called_function(){}
+//void test::plus(){}
+//void test::plusEq(){}
+//void test::minus(){}
+//void test::minusEq(){}
+//void test::mult_MandM(){}
+//void test::mult_DandM(){}
+//void test::mult_MandD(){}
+//void test::multEq_MandM(){}
+//void test::multEq_MandD(){}
+//void test::Equally(){}
+//void test::NotEqually(){}
+//void test::frobeniusNorm(){}
+//void test::tray(){}
+//void test::deterninant(){}
+//void test::concatenation(){}
+//void test::transpon(){}
+//void test::invertation(){}
+//void test::matrix_pow() {}

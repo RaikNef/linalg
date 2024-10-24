@@ -50,26 +50,40 @@ linalg::Matrix::Matrix(Matrix&& v) noexcept {
 }
 
 linalg::Matrix::Matrix(std::initializer_list<double> array) {
-	m_rows = std::size(array);
-	m_columns = 1;
-	m_ptr = new double[m_rows] {};
-	for (size_t i = 0; i < m_rows; ++i) {
-		m_ptr[i] = std::data(array)[i];
+	if (std::size(array) == 0) {
+		double* m_ptr = nullptr;
+		size_t m_rows = 0;
+		size_t m_columns = 0;
+	}
+	else {
+		m_rows = std::size(array);
+		m_columns = 1;
+		m_ptr = new double[m_rows] {};
+		for (size_t i = 0; i < m_rows; ++i) {
+			m_ptr[i] = std::data(array)[i];
+		}
 	}
 }
 
 linalg::Matrix::Matrix(std::initializer_list<std::initializer_list<double>> array) {
-	m_rows = std::size(array);
-	if (array.size() > 0) {
-		m_columns = std::size(*array.begin());
+	if (std::size(array) == 0) {
+		double* m_ptr = nullptr;
+		size_t m_rows = 0;
+		size_t m_columns = 0;
 	}
 	else {
-		m_columns = 0;
-	}
-	m_ptr = new double[m_rows * m_columns] {};
-	for(size_t i = 0; i < m_rows; ++i){
-		for (size_t j = 0; j < m_columns; ++j) {
-			*(m_ptr + i * m_columns + j) = std::data(std::data(array)[i])[j];
+		m_rows = std::size(array);
+		if (array.size() > 0) {
+			m_columns = std::size(*array.begin());
+		}
+		else {
+			m_columns = 0;
+		}
+		m_ptr = new double[m_rows * m_columns] {};
+		for (size_t i = 0; i < m_rows; ++i) {
+			for (size_t j = 0; j < m_columns; ++j) {
+				*(m_ptr + i * m_columns + j) = std::data(std::data(array)[i])[j];
+			}
 		}
 	}
 }

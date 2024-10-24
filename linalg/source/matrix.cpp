@@ -8,7 +8,7 @@
 // Конструкторы
 linalg::Matrix::Matrix(size_t rows) {
 	if (rows == 0){
-		double* m_ptr = nullptr;
+		m_ptr = nullptr;
 		size_t m_rows = 0;
 		size_t m_columns = 0;
 	}
@@ -20,7 +20,7 @@ linalg::Matrix::Matrix(size_t rows) {
 }
 linalg::Matrix::Matrix(size_t rows, size_t columns) {
 	if ((rows == 0) || (columns == 0)) {
-		double* m_ptr = nullptr;
+		m_ptr = nullptr;
 		size_t m_rows = 0;
 		size_t m_columns = 0;
 	}
@@ -166,6 +166,7 @@ linalg::Matrix& linalg::Matrix::operator=(const Matrix& v) {
 		for (size_t i = 0; i < m_rows * m_columns; ++i) { m_ptr[i] = v[i]; }
 		m_rows = v.rows();
 		m_columns = v.columns();
+		return *this;
 	}
 	Matrix tmp(v);
 	std::swap(m_ptr, tmp.m_ptr);
@@ -248,7 +249,7 @@ double linalg::Matrix::trace() {
 	if (empty()) { throw std::runtime_error("Matrix is empty"); }
 	double sum = 0;
 	for (size_t i = 0; i < m_rows; ++i) {
-		sum += m_ptr[i];
+		sum += (*this)(i,i);
 	}
 	return sum;
 }
@@ -267,7 +268,7 @@ linalg::Matrix linalg::Matrix::minor(size_t r, size_t c) const {
 	return minor;
 }
 double linalg::Matrix::det() const {
-	if (!(Matrix_is_square)) { throw std::runtime_error("Matrix isn't square"); }
+	if (!Matrix_is_square(*this)) { throw std::runtime_error("Matrix isn't square"); }
 	if (empty()) { throw std::runtime_error("Matrix is empty"); }
 	double sum = 0;
 	if (m_rows == 1) { return m_ptr[0]; }

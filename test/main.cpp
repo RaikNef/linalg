@@ -1,9 +1,10 @@
 #include <iostream>
 #include "test.h"
+#include <matrix.h>
 
 
 int main() {
-	int choice;
+	/*int choice;
 
 	std::cout << "0. EXIT:\n";
 	std::cout << "Test:\n";
@@ -222,8 +223,10 @@ int main() {
 			std::cout << "Incorrect input\n";
 			break;
 		}
-	} while (choice != 0);
-
+	} while (choice != 0);*/
+	linalg::Matrix m1 = { {-2, 8}, {3, -21} };
+	linalg::Matrix m2 = { 4, 3 };
+	std::cout << linalg::solve(m1, m2);
 	return 0;
 
 }

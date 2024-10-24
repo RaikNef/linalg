@@ -23,8 +23,7 @@ namespace linalg //Инициализация пространства имён
 
 		Matrix& operator=(const Matrix& v);
 		Matrix& operator=(Matrix&& v) noexcept; 
-		bool operator==(const Matrix& v);
-		bool operator!=(const Matrix& v) { return !((*this) == v); }
+		
 
 		
 
@@ -68,8 +67,8 @@ namespace linalg //Инициализация пространства имён
 	Matrix operator*(const Matrix& v1, const Matrix& v2);
 	Matrix operator*(const Matrix& v, const double n);
 	Matrix operator/(const Matrix& v, const double n);
-
-
-
+	bool operator==(const Matrix& v1, const Matrix& v2);
+	inline bool operator!=(const Matrix& v1, const Matrix& v2) { return !(v1 == v2); }
+	Matrix solve(const Matrix& m1, const Matrix& m2);
 
 }

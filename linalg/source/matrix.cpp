@@ -126,16 +126,6 @@ bool double_equal(double a, double b, double epsilon = 1e-9) {
 }
 
 
-bool linalg::Matrix::operator==(const Matrix& v)
-{
-	if (!(comparison(*this, v))) { return false; }
-	for (size_t i = 0; i < m_rows * m_columns; ++i) {
-		if (!double_equal(m_ptr[i], v.m_ptr[i])) { return false; }
-
-	}
-	return true;
-}
-
 linalg::Matrix& linalg::Matrix::operator+=(const Matrix& v) {
 	if (!(comparison(*this, v))){ throw std::runtime_error("Wrong size"); }
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {
@@ -253,11 +243,11 @@ linalg::Matrix linalg::Adjugate_matrix(const Matrix& m){
 }
 
 linalg::Matrix linalg::invert(const Matrix& m){ 
-	if (!(Matrix_is_square)) { throw std::runtime_error("Matrix isn't square"); }
+	if (!(Matrix_is_square(m))) { throw std::runtime_error("Matrix isn't square"); }
 	if (m.empty()) { throw std::runtime_error("Matrix is empty"); }
 	int q = 0;
 	for (size_t i = 0; i < m.rows() * m.columns(); ++i) if (m[i]) {
-		q = 0;
+		q = 1;
 		break;
 	}
 	if(!q){ throw std::runtime_error("Matrix filled by zero"); }
@@ -330,6 +320,26 @@ linalg::Matrix linalg::operator/(const Matrix& v, const double n) {
 
 
 
+
+
+bool linalg::operator==(const Matrix& v1, const Matrix& v2)
+{
+	if (!(comparison(v1, v2))) { return false; }
+	for (size_t i = 0; i < v1.rows() * v2.columns(); ++i) {
+		if (!double_equal(v1[i], v2[i])) { return false; }
+	}
+	return true;
+}
+
+linalg::Matrix linalg::solve(const Matrix& m1, const Matrix& m2) {
+	if ((m1.rows() != m2.rows()) || !(Matrix_is_square(m1) || m2.columns() > 1)) { throw std::runtime_error("Wrong sizes."); }
+	Matrix result(m1.rows(), 1);
+	result = linalg::invert(m1) * m2;
+	return result;
+}
+
+
+
 linalg::Matrix linalg::Matrix::scale(double n) const {
 	if (n <= 0) (throw std::runtime_error("n must be positive"));
 	if (empty()) { throw std::runtime_error("Matrix is empty"); }
@@ -379,8 +389,4 @@ linalg::Matrix linalg::Matrix::scale(double n) const {
 
 	return res;
 }
-
-
-
-
 

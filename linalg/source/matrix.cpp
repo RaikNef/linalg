@@ -43,15 +43,11 @@ linalg::Matrix::Matrix(Matrix&& v) noexcept {
 	std::swap(m_ptr, v.m_ptr);
 	std::swap(m_rows, v.m_rows);
 	std::swap(m_columns, v.m_columns);
-	v.m_ptr = nullptr;
-	v.m_rows = 0;
-	v.m_columns = 0;
-
 }
 
 linalg::Matrix::Matrix(std::initializer_list<double> array) {
 	if (std::size(array) == 0) {
-		double* m_ptr = nullptr;
+		m_ptr = nullptr;
 		size_t m_rows = 0;
 		size_t m_columns = 0;
 	}
@@ -67,7 +63,7 @@ linalg::Matrix::Matrix(std::initializer_list<double> array) {
 
 linalg::Matrix::Matrix(std::initializer_list<std::initializer_list<double>> array) {
 	if (std::size(array) == 0) {
-		double* m_ptr = nullptr;
+		m_ptr = nullptr;
 		size_t m_rows = 0;
 		size_t m_columns = 0;
 	}
@@ -336,7 +332,7 @@ linalg::Matrix linalg::power(const Matrix& m, int n) {
 	if (!n) {
 		for (size_t i = 0; i < m.rows() * m.columns(); ++i) result[i] = 0;
 		for (size_t i = 0; i < m.rows() * m.columns(); ++i) {
-			result[result.columns() * i + i] = 1;
+			result(i, i) = 1;
 		}
 		return result;
 	}

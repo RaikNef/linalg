@@ -102,13 +102,17 @@ void linalg::Matrix::reshape(size_t rows, size_t columns) {
 	m_columns = columns;
 }
 
-static size_t maxLength_func(const linalg::Matrix& m, size_t i) {
+static size_t maxLength_func(const linalg::Matrix& m) {
 	size_t maxlength = 0;
 	std::stringstream sout;
 	for (size_t j = 0; j < m.rows(); ++j) {
-		sout << m[j * m.columns() + i];
-		maxlength = std::max(maxlength, sout.str().size());
-		sout.str("");
+
+		for (size_t i = 1; i < m.columns(); ++i)
+		{
+			sout << m(j, i);
+			maxlength = std::max(maxlength, sout.str().size());
+			sout.str("");
+		}
 	}
 	return maxlength;
 }
@@ -120,11 +124,18 @@ std::ostream& linalg::operator<<(std::ostream& left, const linalg::Matrix& right
 	}
 	std::stringstream sout;
 	size_t maxlength = 0;
+	maxlength = maxLength_func(right);
+	size_t maxlength1 = 0;
+	for (size_t i = 0; i < right.columns(); ++i)
+	{
+		sout << right(0, i);
+		maxlength1 = std::max(maxlength1, sout.str().size());
+		sout.str("");
+	}
 	for (size_t i = 0; i < right.rows(); ++i) {
 		left << '|';
 		for (size_t j = 0; j < right.columns(); ++j) {
-			maxlength = maxLength_func(right, j);
-			left << std::setw(maxlength + static_cast<unsigned long long>(1) * (j > 0)) << right(i, j);
+			left << std::setw(((j != 0) ? maxlength : maxlength1) + static_cast<unsigned long long>(1) * (j > 0)) << right(i, j);
 
 		}
 		left << "|\n";

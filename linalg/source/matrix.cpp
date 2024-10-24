@@ -261,7 +261,9 @@ linalg::Matrix linalg::invert(const Matrix& m){
 }
 
 linalg::Matrix linalg::power(const Matrix& m, int n) {
+	if (!(Matrix_is_square)) { throw std::runtime_error("Matrix isn't square"); }
 	linalg::Matrix result = m;
+	if (!n) { for (size_t i = 0; i < m.rows() * m.columns(); ++i); }
 	for (int i = 0; i < n - 1; ++i) {
 		result *= m;
 	}

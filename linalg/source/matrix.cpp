@@ -165,6 +165,7 @@ linalg::Matrix& linalg::Matrix::operator=(const Matrix& v) {
 		return *this;
 	}
 	m_ptr = new double[v.rows() * v.columns()];
+	for (size_t i = 0; i < m_rows * m_columns; ++i) { m_ptr[i] = v[i]; }
 	m_rows = v.rows();
 	m_columns = v.columns();
 	return *this;

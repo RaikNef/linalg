@@ -242,7 +242,7 @@ int main() {
 	std::cout << "\n\n\n";
 	std::cout << v2;
 	std::cout << "\n\nMOVE:\n";
-	linalg::Matrix v3 = std::move(v2);
+	linalg::Matrix v3 = v2;
 	std::cout << "\n\n\n";
 	std::cout << v3;
 	std::cout << "\n\nEMPTY:\n";

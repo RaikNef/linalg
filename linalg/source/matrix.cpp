@@ -102,6 +102,20 @@ void linalg::Matrix::reshape(size_t rows, size_t columns) {
 	m_columns = columns;
 }
 
+static size_t max_length_1(const linalg::Matrix& mat) {
+	size_t max_number = 0;
+	std::stringstream sout;
+	for (size_t i = 0; i < mat.rows(); ++i) {
+		sout << mat(i, 0);
+		size_t length = sout.str().size();
+		if (max_number < length) {
+			max_number = length;
+		}
+		sout.str("");
+	}
+	return max_number;
+}
+
 static size_t maxLength_func(const linalg::Matrix& m) {
 	size_t maxlength = 0;
 	std::stringstream sout;
@@ -126,14 +140,14 @@ std::ostream& linalg::operator<<(std::ostream& left, const linalg::Matrix& right
 	size_t maxlength = 0;
 	int q = 0;
 	maxlength = maxLength_func(right);
-	size_t maxlength1 = 0;
-	for (size_t i = 0; i < right.columns(); ++i)
+	size_t maxlength1 = max_length_1(right);
+	/*for (size_t i = 0; i < right.columns(); ++i)
 	{
 		sout << right(0, i);
 		if (right(0, i) < 0) q = 1;
 		maxlength1 = std::max(maxlength1, sout.str().size());
 		sout.str("");
-	}
+	}*/
 	maxlength1 -= q;
 	for (size_t i = 0; i < right.rows(); ++i) {
 		left << '|';
@@ -216,13 +230,25 @@ linalg::Matrix linalg::operator*(double n, const Matrix& v){
 }
 
 bool Matrix_is_square(const linalg::Matrix& v) { return v.columns() == v.rows(); }
-double linalg::Matrix::norm() {	return sqrtl(trace());}
+double linalg::Matrix::norm() {
+	if (!(Matrix_is_square(*this))) { throw std::runtime_error("Matrix isn't square"); }
+	if (empty()) { throw std::runtime_error("Matrix is empty"); }
+	double sum = 0;
+	double elem = 0;
+	for (size_t i = 0; i < m_rows * m_columns; ++i) {
+		elem = m_ptr[i];
+		elem *= m_ptr[i];
+		sum += elem;
+	}
+	double res = sqrt(sum);
+	return res;
+}
 double linalg::Matrix::trace() {
 	if (!(Matrix_is_square(*this))) { throw std::runtime_error("Matrix isn't square"); }
 	if (empty()) { throw std::runtime_error("Matrix is empty"); }
 	double sum = 0;
-	for (size_t i = 0; i < m_rows * m_columns; ++i) {
-		sum += m_ptr[i] * m_ptr[i];
+	for (size_t i = 0; i < m_rows; ++i) {
+		sum += m_ptr[i];
 	}
 	return sum;
 }

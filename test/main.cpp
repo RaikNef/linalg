@@ -361,5 +361,5 @@ int main() {
 	linalg::Matrix up = { {1, 2, 333, 4, 5}, {-1, 222, 33, 4, 55}, {1, 22, 3, 4, 55} };
 	std::cout << up;
 	linalg::Matrix p = { { 1,2,3 }, {4,5,6}, {7,8,9} };
-	std::cout << linalg::invert(p);
+	std::cout << p.norm();
 }

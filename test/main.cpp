@@ -358,6 +358,6 @@ int main() {
 	u1 *= 3;
 	linalg::Matrix u2 = { 0.9 };
 	std::cout << "Equal: " << bool(u1 == u2) << "\n\n\n";
-	linalg::Matrix up = { {1, 2}, {0, 1} };
+	linalg::Matrix up = { {1, 2}, {0, 0, 1} };
 	std::cout << up.scale(2);
 }

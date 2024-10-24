@@ -81,6 +81,8 @@ linalg::Matrix::Matrix(std::initializer_list<std::initializer_list<double>> arra
 		}
 		m_ptr = new double[m_rows * m_columns] {};
 		for (size_t i = 0; i < m_rows; ++i) {
+			if (std::size(std::data(array)[i]) != m_columns) {
+				throw std::runtime_error("Wrong size"); }
 			for (size_t j = 0; j < m_columns; ++j) {
 				*(m_ptr + i * m_columns + j) = std::data(std::data(array)[i])[j];
 			}

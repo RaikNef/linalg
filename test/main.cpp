@@ -4,10 +4,10 @@
 
 
 //int main() {
-//	/*int choice;
+//	int choice;
 //
-//	std::cout << "0. EXIT:\n";
-//	std::cout << "Test:\n";
+//	std::cout << "0. exit:\n";
+//	std::cout << "test:\n";
 //	std::cout << "1.  test_default_constructor\n";
 //	std::cout << "2.  test_size_constructor1\n";
 //	std::cout << "3.  test_size_constructor1_bad\n";
@@ -63,7 +63,7 @@
 //
 //	do {
 //
-//		std::cout << "Test number: ";
+//		std::cout << "test number: ";
 //		std::cin >> choice;
 //
 //		switch (choice) {
@@ -220,13 +220,11 @@
 //			test::test_invert_bad1();
 //			break;
 //		default:
-//			std::cout << "Incorrect input\n";
+//			std::cout << "incorrect input\n";
 //			break;
 //		}
-//	} while (choice != 0);*/
-//	linalg::Matrix m1 = { {-2, 8}, {3, -21} };
-//	linalg::Matrix m2 = { 4, 3 };
-//	std::cout << linalg::solve(m1, m2);
+//	} while (choice != 0);
+//
 //	return 0;
 //
 //}
@@ -360,6 +358,6 @@ int main() {
 	std::cout << "Equal: " << bool(u1 == u2) << "\n\n\n";
 	linalg::Matrix up = { {1, 2, 333, 4, 5}, {-1, 222, 33, 4, 55}, {1, 22, 3, 4, 55} };
 	std::cout << up;
-	linalg::Matrix p = { { 1,2,3 }, {4,5,6}, {7,8,9} };
-	std::cout << p.trace();
+	linalg::Matrix p = { { 1,2,3 }, {4,5,6} };
+	std::cout << linalg::transpose(p);
 }

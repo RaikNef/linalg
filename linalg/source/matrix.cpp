@@ -232,7 +232,6 @@ linalg::Matrix linalg::operator*(double n, const Matrix& v){
 
 bool Matrix_is_square(const linalg::Matrix& v) { return v.columns() == v.rows(); }
 double linalg::Matrix::norm() {
-	if (!(Matrix_is_square(*this))) { throw std::runtime_error("Matrix isn't square"); }
 	if (empty()) { throw std::runtime_error("Matrix is empty"); }
 	double sum = 0;
 	double elem = 0;

@@ -7,7 +7,7 @@
 
 // Конструкторы
 linalg::Matrix::Matrix(size_t rows) {
-	if (!rows) {
+	if (rows == 0){
 		double* m_ptr = nullptr;
 		size_t m_rows = 0;
 		size_t m_columns = 0;
@@ -19,7 +19,7 @@ linalg::Matrix::Matrix(size_t rows) {
 	}
 }
 linalg::Matrix::Matrix(size_t rows, size_t columns) {
-	if (rows == 0 || columns == 0) {
+	if ((rows == 0) || (columns == 0)) {
 		double* m_ptr = nullptr;
 		size_t m_rows = 0;
 		size_t m_columns = 0;
@@ -122,10 +122,11 @@ linalg::Matrix& linalg::Matrix::operator=(const Matrix& v) {
 		for (size_t i = 0; i < m_rows * m_columns; ++i) { m_ptr[i] = v[i]; }
 		m_rows = v.rows();
 		m_columns = v.columns();
-		return *this;
 	}
 	Matrix tmp(v);
-	*this = tmp;
+	std::swap(m_ptr, tmp.m_ptr);
+	std::swap(m_rows, tmp.m_rows);
+	std::swap(m_columns, tmp.m_columns);
 	return *this;
 }
 linalg::Matrix& linalg::Matrix::operator=(Matrix&& v) noexcept {

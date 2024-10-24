@@ -124,14 +124,17 @@ std::ostream& linalg::operator<<(std::ostream& left, const linalg::Matrix& right
 	}
 	std::stringstream sout;
 	size_t maxlength = 0;
+	int q = 0;
 	maxlength = maxLength_func(right);
 	size_t maxlength1 = 0;
 	for (size_t i = 0; i < right.columns(); ++i)
 	{
 		sout << right(0, i);
+		if (right(0, i) < 0) q = 1;
 		maxlength1 = std::max(maxlength1, sout.str().size());
 		sout.str("");
 	}
+	maxlength1 -= q;
 	for (size_t i = 0; i < right.rows(); ++i) {
 		left << '|';
 		for (size_t j = 0; j < right.columns(); ++j) {

@@ -48,6 +48,10 @@ namespace linalg //Инициализация пространства имён
 		Matrix minor(size_t r, size_t c) const;
 		double det() const;
 
+
+
+		Matrix scale(double factor) const;
+
 		
 	};
 	
@@ -64,4 +68,8 @@ namespace linalg //Инициализация пространства имён
 	Matrix operator*(const Matrix& v1, const Matrix& v2);
 	Matrix operator*(const Matrix& v, const double n);
 	Matrix operator/(const Matrix& v, const double n);
+
+
+
+
 }

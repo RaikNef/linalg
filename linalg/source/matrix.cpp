@@ -69,7 +69,7 @@ void linalg::Matrix::reshape(size_t rows, size_t columns) {
 				m_rows = rows;
 				m_columns = columns;
 			}
-	else {throw "Wrong sizes";}//Вызов исключения
+	else { throw std::runtime_error("Wrong sizes"); }//Вызов исключения
 }
 
 static size_t maxLength_func(const linalg::Matrix& m, size_t i) {
@@ -138,21 +138,21 @@ bool linalg::Matrix::operator==(const Matrix& v)
 }
 
 linalg::Matrix& linalg::Matrix::operator+=(const Matrix& v) {
-	if (!(comparison(*this, v))){ throw("Wrong size"); }
+	if (!(comparison(*this, v))){ throw std::runtime_error("Wrong size"); }
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {
 		m_ptr[i] = m_ptr[i] + v[i];
 	}
 	return *this;
 }
 linalg::Matrix& linalg::Matrix::operator-=(const Matrix& v) {
-	if (!(comparison(*this, v))){ throw("Wrong size"); }
+	if (!(comparison(*this, v))){ throw std::runtime_error("Wrong size"); }
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {
 		m_ptr[i] = m_ptr[i] - v[i];
 	}
 	return *this;
 }
 linalg::Matrix& linalg::Matrix::operator*=(const Matrix& v) {
-	if (m_columns != v.rows()) { throw("Wrong format"); }
+	if (m_columns != v.rows()) { throw std::runtime_error("Wrong format"); }
 	linalg::Matrix res(*this);
 	m_columns = v.columns();
 	delete[] m_ptr;
@@ -182,7 +182,7 @@ linalg::Matrix linalg::operator*(double n, const Matrix& v){
 bool Matrix_is_square(const linalg::Matrix& v) { return v.columns() == v.rows(); }
 double linalg::Matrix::norm() {	return sqrtl(trace());}
 double linalg::Matrix::trace() {
-	if (!(Matrix_is_square)) { throw("Matrix isn't square"); }
+	if (!(Matrix_is_square)) { throw std::runtime_error("Matrix isn't square"); }
 	double sum = 0;
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {
 		sum += m_ptr[i] * m_ptr[i];
@@ -204,7 +204,7 @@ linalg::Matrix linalg::Matrix::minor(size_t r, size_t c) const {
 	return minor;
 }
 double linalg::Matrix::det() const {
-	if (!(Matrix_is_square)) { throw("Matrix isn't square"); }
+	if (!(Matrix_is_square)) { throw std::runtime_error("Matrix isn't square"); }
 	double sum = 0;
 	if (m_rows == 1) { return m_ptr[0]; }
 	for (size_t i = 0; i < m_columns; ++i) {
@@ -214,7 +214,7 @@ double linalg::Matrix::det() const {
 }
 
 linalg::Matrix linalg::concatenate(const Matrix& l, const Matrix& r){
-	if (l.rows() != r.rows()) { throw("Error: Differenst rows count."); }
+	if (l.rows() != r.rows()) { throw std::runtime_error("Error: Differenst rows count."); }
 	linalg::Matrix result(l.rows(), (l.columns() + r.columns()));
 	for (size_t i = 0; i < result.rows(); ++i) {
 		for (size_t j = 0; j < l.columns(); ++j) {
@@ -236,7 +236,7 @@ linalg::Matrix linalg::transpose(const Matrix& m){
 }
 
 linalg::Matrix linalg::Adjugate_matrix(const Matrix& m){
-	if (!(Matrix_is_square)) { throw("Matrix isn't square"); }
+	if (!(Matrix_is_square)) { throw std::runtime_error("Matrix isn't square"); }
 	linalg::Matrix result(m.rows(), m.columns());
 	linalg::Matrix trans = transpose(m);
 	for (size_t i = 0; i < m.rows(); ++i) {
@@ -247,7 +247,13 @@ linalg::Matrix linalg::Adjugate_matrix(const Matrix& m){
 }
 
 linalg::Matrix linalg::invert(const Matrix& m){ 
-	if (!(Matrix_is_square)) { throw("Matrix isn't square"); }
+	if (!(Matrix_is_square)) { throw std::runtime_error("Matrix isn't square"); }
+	int q = 0;
+	for (size_t i = 0; i < m.rows() * m.columns(); ++i) if (m[i]) {
+		q = 0;
+		break;
+	}
+	if(!q){ throw std::runtime_error("Matrix filled by zero"); }
 	linalg::Matrix Adj = Adjugate_matrix(m);
 	linalg::Matrix result(m.rows(), m.columns());
 	result = Adj / (m.det());
@@ -264,19 +270,19 @@ linalg::Matrix linalg::power(const Matrix& m, int n) {
 
 
 linalg::Matrix linalg::operator+(const Matrix& v1, const Matrix& v2) {
-	if (!(comparison(v1, v2))) { throw("Wrong size"); }
+	if (!(comparison(v1, v2))) { throw std::runtime_error("Wrong size"); }
 	linalg::Matrix res = v1;
 	res += v2;
 	return res;
 }
 linalg::Matrix linalg::operator-(const Matrix& v1, const Matrix& v2) {
-	if (!(comparison(v1, v2))) { throw("Wrong size"); }
+	if (!(comparison(v1, v2))) { throw std::runtime_error("Wrong size"); }
 	linalg::Matrix res = v1;
 	res -= v2;
 	return res;
 }
 linalg::Matrix linalg::operator*(const Matrix& v1, const Matrix& v2) {
-	if (v1.columns() != v2.rows()) { throw("Wrong format"); }
+	if (v1.columns() != v2.rows()) { throw std::runtime_error("Wrong format"); }
 	linalg::Matrix res(v1.rows(), v2.columns());
 	for (size_t i = 0; i < res.rows() * res.columns(); ++i) { res[i] = 0; }
 	for (size_t i = 0; i < res.rows(); ++i) {
@@ -301,3 +307,62 @@ linalg::Matrix linalg::operator/(const Matrix& v, const double n) {
 	}
 	return res;
 }
+
+
+namespace linalg {
+
+	Matrix Matrix::scale(double factor) const {
+		if (factor <= 0) (throw std::runtime_error("Factor must be positive"));
+		factor += 1;
+		// Рассчитываем новый размер матрицы
+		size_t new_rows = static_cast<size_t>(std::ceil(m_rows * factor));
+		size_t new_columns = static_cast<size_t>(std::ceil(m_columns * factor));
+
+		// Создаем новую увеличенную матрицу
+		Matrix scaled(new_rows, new_columns);
+
+		// Проходим по каждой ячейке новой матрицы
+		for (size_t i = 0; i < new_rows; ++i) {
+			for (size_t j = 0; j < new_columns; ++j) {
+
+				// Определяем индекс в старой матрице как дробный
+				double old_i = static_cast<double>(i) / factor;
+				double old_j = static_cast<double>(j) / factor;
+
+				// Находим индексы соседей в старой матрице
+				size_t i0 = static_cast<size_t>(old_i);
+				size_t j0 = static_cast<size_t>(old_j);
+				size_t i1 = (i0 + 1 < m_rows) ? i0 + 1 : i0;
+				size_t j1 = (j0 + 1 < m_columns) ? j0 + 1 : j0;
+
+				// Весовые коэффициенты для интерполяции
+				double t_i = old_i - i0;
+				double t_j = old_j - j0;
+
+				// Билинейная интерполяция
+				double value = (1 - t_i) * (1 - t_j) * (*this)(i0, j0) +
+					(1 - t_i) * t_j * (*this)(i0, j1) +
+					t_i * (1 - t_j) * (*this)(i1, j0) +
+					t_i * t_j * (*this)(i1, j1);
+
+				// Записываем значение в новую матрицу
+				scaled(i, j) = value;
+			}
+		}
+		int fix_factor = int(factor - 1);
+		Matrix res(new_rows - fix_factor, new_columns - fix_factor);
+		for (size_t i = 0; i < res.rows(); ++i) {
+			for (size_t j = 0; j < res.columns(); ++j) {
+				res(i, j) = scaled(i, j);
+			}
+		}
+
+		return res;
+	}
+
+}
+
+
+
+
+

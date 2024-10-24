@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.10) 
 project(test_linalg)
-add_executable(proga test/main.cpp test/test.cpp)
+add_executable(proga test/main.cpp  test/test.cpp)
 add_executable(proga_graph test/main_graph.cpp)
 add_subdirectory(linalg/)
+include_directories(test)
+include_directories(linalg)
 target_link_libraries(proga PUBLIC linalg)
 
 target_link_libraries(proga_graph ${CMAKE_SOURCE_DIR}/ExLib/library/sfml-graphics.lib)

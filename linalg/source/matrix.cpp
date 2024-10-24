@@ -240,7 +240,7 @@ double linalg::Matrix::norm() {
 		elem *= m_ptr[i];
 		sum += elem;
 	}
-	double res = sqrt(sum);
+	double res = pow(sum, 0.5);
 	return res;
 }
 double linalg::Matrix::trace() {

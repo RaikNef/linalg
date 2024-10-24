@@ -71,15 +71,31 @@ linalg::Matrix upscale(const linalg::Matrix& m, int n) {
 int main() {
     // Создаем окно SFML
     sf::RenderWindow window(sf::VideoMode(1000, 1000), "Matrix Visualization with GPU Gradient");
-    window.setFramerateLimit(30);
+    window.setFramerateLimit(60);
     // Загружаем шейдер
     sf::Shader gradientShader;
+    int x = 0;
+    /*std::cout << "choose pallete: 0 - rainbow, 1 - red to violet";
+    std::cin >> x;
+    if(!x)
+    {
+        if (!gradientShader.loadFromFile("C:/Users/rodin/Desktop/AIP/lab-1/test/gradient_shader.frag", sf::Shader::Fragment)) {
+            std::cerr << "Ошибка загрузки шейдера!" << std::endl;
+            return -1;
+        }
+    }
+    else {
+        if (!gradientShader.loadFromFile("C:/Users/rodin/Desktop/AIP/lab-1/test/gradient_shader (2).frag", sf::Shader::Fragment)) {
+            std::cerr << "Ошибка загрузки шейдера!" << std::endl;
+            return -1;
+        }
+    }*/
     if (!gradientShader.loadFromFile("C:/Users/rodin/Desktop/AIP/lab-1/test/gradient_shader.frag", sf::Shader::Fragment)) {
         std::cerr << "Ошибка загрузки шейдера!" << std::endl;
         return -1;
     }
-    linalg::Matrix sup_m = { {1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1},{1,1,1,1,1} };
-    sup_m = sup_m / 100;
+    linalg::Matrix sup_m = { {1,2,1,1,1},{1,5,1,7,1},{1,1,1,1,2},{1,1,13,1,1},{1,1,2,6,1} };
+    sup_m = sup_m / 200;
     // Создаем вашу матрицу и заполняем значениями
     linalg::Matrix matrix_o(5,5);
     for (size_t i = 0; i < 5; i++) {
@@ -87,46 +103,6 @@ int main() {
             matrix_o(i, j) = static_cast<double>(rand() % 100); // Заполняем случайными числами
         }
     }
-
-    //// Увеличиваем матрицу
-    //linalg::Matrix matrix = matrix_o.scale(30);
-    //// Находим минимальное и максимальное значение в матрице
-    //double minValue = matrix[0];
-    //double maxValue = matrix[0];
-    //for (size_t i = 0; i < matrix.rows() * matrix.columns(); i++) {
-    //    minValue = std::min(minValue, matrix[i]);
-    //    maxValue = std::max(maxValue, matrix[i]);
-    //}
-
-    //// Создаем текстуру для матрицы
-    //sf::Texture matrixTexture;
-    //matrixTexture.create(matrix.columns(), matrix.rows());
-    //// Создаем изображение для обновления текстуры
-    //sf::Image matrixImage;
-    //matrixImage.create(matrix.rows(), matrix.columns());
-
-    //// Заполняем текстуру значениями матрицы
-    //for (size_t i = 0; i < matrix.rows(); i++) {
-    //    for (size_t j = 0; j < matrix.columns(); j++) {
-    //        sf::Uint8 intensity = static_cast<sf::Uint8>(255 * (matrix(i, j) - minValue) / (maxValue - minValue));
-    //        matrixImage.setPixel(i, j, sf::Color(intensity, intensity, intensity));
-    //    }
-    //}
-
-    //// Обновляем текстуру
-    //matrixTexture.update(matrixImage);
-    //sf::Vector2u size = matrixTexture.getSize();
-    //unsigned int width = size.x;
-    //unsigned int height = size.y;
-
-    //// Вывод размеров
-    //std::cout << "Width: " << width << ", Height: " << height << std::endl;
-
-    //// Передаем текстуру и параметры в шейдер
-    //gradientShader.setUniform("texture", matrixTexture);
-    //gradientShader.setUniform("minVal", static_cast<float>(minValue));
-    //gradientShader.setUniform("maxVal", static_cast<float>(maxValue));
-    //gradientShader.setUniform("resolution", sf::Vector2f(window.getSize()));
 
     // Главный цикл
     while (window.isOpen()) {
@@ -141,7 +117,7 @@ int main() {
 
         matrix_o += sup_m;
         
-        linalg::Matrix matrix = matrix_o.scale(30);
+        linalg::Matrix matrix = matrix_o.scale(60);
    
         // Находим минимальное и максимальное значение в матрице
         double minValue = matrix[0];

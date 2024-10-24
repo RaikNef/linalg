@@ -17,16 +17,13 @@ vec3 hsv2rgb(vec3 c) {
 void main() {
     vec2 uv = gl_FragCoord.xy / resolution;
     
-    // Получаем значение интенсивности из текстуры
+  
     float value = texture2D(texture, uv).r;
 
-    // Нормализуем значение в пределах minVal и maxVal
     float t = (value - minVal) / (maxVal - minVal);
 
-    // Интерполяция между красным и фиолетовым цветом
-    //vec3 color = mix(vec3(1.0, 0.0, 0.0), vec3(0.5, 0.0, 0.5), t * 99);
 
-    float hue = mod(t * 128 * 360.0, 360.0);  // Изменяем Hue по диапазону от 0 до 360
+    float hue = mod(t * 128 * 360.0, 360.0);
     vec3 color = hsv2rgb(vec3(hue / 360.0, 1.0, 1.0));  // Преобразуем HSV в RGB
     gl_FragColor = vec4(color, 1.0);
 

@@ -40,7 +40,7 @@ namespace linalg //Инициализация пространства имён
 		
 		size_t  rows() const noexcept { return m_rows; }
 		size_t columns() const noexcept { return m_columns; }
-		bool empty() const noexcept { return (m_rows != 0); }
+		bool empty() const noexcept { return (m_rows == 0); }
 		void reshape(size_t rows, size_t columns);
 
 		double norm();

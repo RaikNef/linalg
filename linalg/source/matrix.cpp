@@ -164,11 +164,11 @@ linalg::Matrix& linalg::Matrix::operator=(const Matrix& v) {
 		m_columns = v.columns();
 		return *this;
 	}
-	Matrix tmp(v);
-	std::swap(m_ptr, tmp.m_ptr);
-	std::swap(m_rows, tmp.m_rows);
-	std::swap(m_columns, tmp.m_columns);
+	m_ptr = new double[v.rows() * v.columns()];
+	m_rows = v.rows();
+	m_columns = v.columns();
 	return *this;
+
 }
 linalg::Matrix& linalg::Matrix::operator=(Matrix&& v) noexcept {
 	std::swap(m_ptr, v.m_ptr);

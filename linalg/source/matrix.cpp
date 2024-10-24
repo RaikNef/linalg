@@ -218,7 +218,7 @@ linalg::Matrix linalg::operator*(double n, const Matrix& v){
 bool Matrix_is_square(const linalg::Matrix& v) { return v.columns() == v.rows(); }
 double linalg::Matrix::norm() {	return sqrtl(trace());}
 double linalg::Matrix::trace() {
-	if (!(Matrix_is_square)) { throw std::runtime_error("Matrix isn't square"); }
+	if (!(Matrix_is_square(*this))) { throw std::runtime_error("Matrix isn't square"); }
 	if (empty()) { throw std::runtime_error("Matrix is empty"); }
 	double sum = 0;
 	for (size_t i = 0; i < m_rows * m_columns; ++i) {

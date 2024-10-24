@@ -358,6 +358,8 @@ int main() {
 	u1 *= 3;
 	linalg::Matrix u2 = { 0.9 };
 	std::cout << "Equal: " << bool(u1 == u2) << "\n\n\n";
-	linalg::Matrix up = { {-1, 2, 333, 4, 5}, {1, 222, 33, 4, 55}, {1, 22, 3, 4, 55} };
+	linalg::Matrix up = { {1, 2, 333, 4, 5}, {-1, 222, 33, 4, 55}, {1, 22, 3, 4, 55} };
 	std::cout << up;
+	linalg::Matrix p = { { 1,2,3 }, {2, 3, 4} };
+	std::cout << p.trace();
 }

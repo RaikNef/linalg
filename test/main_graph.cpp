@@ -120,11 +120,11 @@ int main() {
         linalg::Matrix matrix = matrix_o.scale(60);
    
         // Находим минимальное и максимальное значение в матрице
-        double minValue = matrix[0];
-        double maxValue = matrix[0];
-        for (size_t i = 0; i < matrix.rows() * matrix.columns(); i++) {
-            minValue = std::min(minValue, matrix[i]);
-            maxValue = std::max(maxValue, matrix[i]);
+        double minValue = matrix_o[0];
+        double maxValue = matrix_o[0];
+        for (size_t i = 0; i < matrix_o.rows() * matrix_o.columns(); i++) {
+            minValue = std::min(minValue, matrix_o[i]);
+            maxValue = std::max(maxValue, matrix_o[i]);
         }
 
         sf::Texture matrixTexture;

@@ -298,6 +298,7 @@ linalg::Matrix linalg::invert(const Matrix& m){
 	if(!q){ throw std::runtime_error("Matrix filled by zero"); }
 	linalg::Matrix Adj = Adjugate_matrix(m);
 	linalg::Matrix result(m.rows(), m.columns());
+	if(m.det() == 0){ throw std::runtime_error("Det is 0");  }
 	result = Adj / (m.det());
 	return result;
 }
